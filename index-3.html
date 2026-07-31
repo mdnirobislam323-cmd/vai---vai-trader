@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ভাই ভাই ট্রেডার্স - দোকান হিসাব</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <span class="logo-icon">🏪</span>
+            <div>
+                <h1 id="sidebarShopName">ভাই ভাই ট্রেডার্স</h1>
+                <small id="sidebarOwner" style="color:#94a3b8;font-size:11px"></small>
+            </div>
+        </div>
+        <nav class="nav">
+            <button class="nav-btn active" data-page="dashboard"><span>📊</span> ড্যাশবোর্ড</button>
+            <button class="nav-btn" data-page="sales"><span>💰</span> বিক্রয়</button>
+            <button class="nav-btn" data-page="purchases"><span>🛒</span> কেনাকাটা</button>
+            <button class="nav-btn" data-page="dues"><span>💳</span> বাকি আদায়</button>
+            <button class="nav-btn" data-page="expenses"><span>📤</span> খরচ</button>
+            <button class="nav-btn" data-page="products"><span>📦</span> পণ্য/স্টক</button>
+            <button class="nav-btn" data-page="customers"><span>👤</span> গ্রাহক</button>
+            <button class="nav-btn" data-page="reports"><span>📅</span> তারিখ অনুযায়ী</button>
+            <button class="nav-btn" data-page="settings"><span>⚙️</span> সেটিংস</button>
+        </nav>
+        <div class="sidebar-footer"><p>💾 ডেটা ব্রাউজারে সংরক্ষিত</p></div>
+    </aside>
+
+    <main class="main">
+        <header class="header">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <h2 id="pageTitle">ড্যাশবোর্ড</h2>
+            <div class="header-right">
+                <span id="currentDate"></span>
+                <button class="btn btn-sm" id="exportBtn" title="ব্যাকআপ">📥</button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="dashboard">
+            <div class="stats-grid">
+                <div class="stat-card income">
+                    <div class="stat-icon">💵</div>
+                    <div class="stat-info"><p>আজকের বিক্রয়</p><h3 id="todaySales">৳ ০</h3></div>
+                </div>
+                <div class="stat-card expense">
+                    <div class="stat-icon">💸</div>
+                    <div class="stat-info"><p>আজকের খরচ</p><h3 id="todayExpenses">৳ ০</h3></div>
+                </div>
+                <div class="stat-card profit">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-info"><p>আজকের লাভ</p><h3 id="todayProfit">৳ ০</h3></div>
+                </div>
+                <div class="stat-card stock">
+                    <div class="stat-icon">💳</div>
+                    <div class="stat-info"><p>মোট বাকি</p><h3 id="totalDue">৳ ০</h3></div>
+                </div>
+            </div>
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header"><h3>মাসিক সারাংশ</h3></div>
+                    <div class="card-body">
+                        <div class="summary-row"><span>মোট বিক্রয়</span><strong id="monthSales">৳ ০</strong></div>
+                        <div class="summary-row"><span>মোট কেনাকাটা</span><strong id="monthPurchases">৳ ০</strong></div>
+                        <div class="summary-row"><span>মোট খরচ</span><strong id="monthExpenses">৳ ০</strong></div>
+                        <div class="summary-row"><span>বাকি আদায়</span><strong id="monthCollections">৳ ০</strong></div>
+                        <div class="summary-row profit-row"><span>নিট লাভ</span><strong id="monthProfit">৳ ০</strong></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>সাম্প্রতিক বিক্রয়</h3></div>
+                    <div class="card-body"><div id="recentSales" class="recent-list"><p class="empty">কোনো বিক্রয় নেই</p></div></div>
+                </div>
+            </div>
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header"><h3>কম স্টক পণ্য</h3></div>
+                    <div class="card-body"><div id="lowStock" class="recent-list"><p class="empty">সব পণ্য পর্যাপ্ত</p></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>বাকি আছে যাদের</h3></div>
+                    <div class="card-body"><div id="dueCustomers" class="recent-list"><p class="empty">কোনো বাকি নেই</p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SALES -->
+        <section class="page" id="sales">
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="openModal('saleModal')">+ নতুন বিক্রয়</button>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>বিক্রয় তালিকা</h3>
+                    <input type="text" class="search-input" id="salesSearch" placeholder="🔎 পণ্য/গ্রাহক খুঁজুন..." oninput="filterSales()">
+                </div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>তারিখ</th><th>পণ্য</th><th>মোট</th><th>ধরন</th><th>গ্রাহক</th><th>নোট</th><th></th></tr></thead>
+                            <tbody id="salesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PURCHASES -->
+        <section class="page" id="purchases">
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="openModal('purchaseModal')">+ নতুন কেনাকাটা</button>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>কেনাকাটার হিসাব</h3>
+                    <input type="text" class="search-input" id="purchasesSearch" placeholder="🔎 খুঁজুন..." oninput="filterPurchases()">
+                </div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>তারিখ</th><th>পণ্য</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th><th>সরবরাহকারী</th><th>নোট</th><th></th></tr></thead>
+                            <tbody id="purchasesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DUES / COLLECTIONS -->
+        <section class="page" id="dues">
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="openModal('collectionModal')">+ বাকি আদায়</button>
+            </div>
+            <div class="stats-grid" style="margin-bottom:20px">
+                <div class="stat-card stock">
+                    <div class="stat-icon">💳</div>
+                    <div class="stat-info"><p>মোট বাকি আছে</p><h3 id="duesTotalDue">৳ ০</h3></div>
+                </div>
+                <div class="stat-card income">
+                    <div class="stat-icon">💵</div>
+                    <div class="stat-info"><p>আজ আদায়</p><h3 id="duesTodayCollect">৳ ০</h3></div>
+                </div>
+            </div>
+            <div class="card" style="margin-bottom:20px">
+                <div class="card-header"><h3>বাকি আছে যাদের</h3></div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>গ্রাহক</th><th>মোবাইল</th><th>বাকি পরিমাণ</th><th>অ্যাকশন</th></tr></thead>
+                            <tbody id="duesListTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>আদায়ের তালিকা</h3>
+                    <input type="text" class="search-input" id="collectionsSearch" placeholder="🔎 খুঁজুন..." oninput="filterCollections()">
+                </div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>তারিখ</th><th>গ্রাহক</th><th>পরিমাণ</th><th>নোট</th><th></th></tr></thead>
+                            <tbody id="collectionsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXPENSES -->
+        <section class="page" id="expenses">
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="openModal('expenseModal')">+ নতুন খরচ</button>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>খরচ তালিকা</h3>
+                    <input type="text" class="search-input" id="expensesSearch" placeholder="🔎 খুঁজুন..." oninput="filterExpenses()">
+                </div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ক্যাটাগরি</th><th>পরিমাণ</th><th>নোট</th><th></th></tr></thead>
+                            <tbody id="expensesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section class="page" id="products">
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="openModal('productModal')">+ নতুন পণ্য</button>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>পণ্যের স্টক</h3>
+                    <input type="text" class="search-input" id="productsSearch" placeholder="🔎 পণ্য খুঁজুন..." oninput="filterProducts()">
+                </div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>নাম</th><th>ক্যাটাগরি</th><th>ক্রয় মূল্য</th><th>বিক্রয় মূল্য</th><th>স্টক</th><th></th></tr></thead>
+                            <tbody id="productsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CUSTOMERS -->
+        <section class="page" id="customers">
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="openModal('customerModal')">+ নতুন গ্রাহক</button>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>গ্রাহক ও বাকি</h3>
+                    <input type="text" class="search-input" id="customersSearch" placeholder="🔎 নাম/মোবাইল খুঁজুন..." oninput="filterCustomers()">
+                </div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th>মোট কেনাকাটা</th><th>বাকি</th><th></th></tr></thead>
+                            <tbody id="customersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- REPORTS -->
+        <section class="page" id="reports">
+            <div class="filters">
+                <div class="filter-group"><label>শুরু তারিখ</label><input type="date" id="reportStart"></div>
+                <div class="filter-group"><label>শেষ তারিখ</label><input type="date" id="reportEnd"></div>
+                <button class="btn btn-primary" onclick="generateReport()">রিপোর্ট দেখুন</button>
+            </div>
+            <div class="stats-grid" id="reportStats">
+                <div class="stat-card income"><div class="stat-icon">💵</div><div class="stat-info"><p>মোট বিক্রয়</p><h3 id="reportSales">৳ ০</h3></div></div>
+                <div class="stat-card expense"><div class="stat-icon">🛒</div><div class="stat-info"><p>কেনাকাটা</p><h3 id="reportPurchases">৳ ০</h3></div></div>
+                <div class="stat-card expense"><div class="stat-icon">💸</div><div class="stat-info"><p>খরচ</p><h3 id="reportExpenses">৳ ০</h3></div></div>
+                <div class="stat-card profit"><div class="stat-icon">📈</div><div class="stat-info"><p>নিট লাভ</p><h3 id="reportProfit">৳ ০</h3></div></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3>বিস্তারিত রিপোর্ট</h3></div>
+                <div class="card-body"><div id="reportDetails" class="recent-list"><p class="empty">তারিখ সিলেক্ট করে রিপোর্ট দেখুন</p></div></div>
+            </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="page" id="settings">
+            <div class="card">
+                <div class="card-header"><h3>🏪 দোকানের তথ্য</h3></div>
+                <div class="card-body">
+                    <div class="form-group"><label>দোকানের নাম</label><input type="text" id="shopName" placeholder="ভাই ভাই ট্রেডার্স"></div>
+                    <div class="form-group"><label>দোকানের ধরন</label><input type="text" id="shopType" placeholder="কৃষি / সার-কীটনাশক"></div>
+                    <div class="form-group"><label>মালিকের নাম</label><input type="text" id="ownerName" placeholder="মালিকের নাম"></div>
+                    <div class="form-group"><label>মোবাইল</label><input type="text" id="shopPhone" placeholder="০১XXXXXXXXX"></div>
+                    <div class="form-group"><label>ঠিকানা</label><input type="text" id="shopAddress" placeholder="পন্ডিতগ্রাম মোড়, ছাতনী, নাটোর"></div>
+                    <button class="btn btn-primary" onclick="saveSettings()">সংরক্ষণ করুন</button>
+                </div>
+            </div>
+            <div class="card" style="margin-top:20px">
+                <div class="card-header"><h3>💾 ডেটা ম্যানেজমেন্ট</h3></div>
+                <div class="card-body">
+                    <p style="margin-bottom:15px;color:var(--text-muted)">সব ডেটা আপনার ব্রাউজারের LocalStorage-এ সংরক্ষিত থাকে।</p>
+                    <button class="btn btn-secondary" onclick="exportData()">📥 ডেটা এক্সপোর্ট (JSON)</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📤 ডেটা ইমপোর্ট</button>
+                    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+                    <button class="btn btn-danger" onclick="clearAllData()">🗑️ সব ডেটা মুছুন</button>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- SALE MODAL -->
+<div class="modal" id="saleModal">
+    <div class="modal-content" style="max-width:560px">
+        <div class="modal-header"><h3>💰 নতুন বিক্রয় (একাধিক পণ্য)</h3><button class="close-btn" onclick="closeModal('saleModal')">×</button></div>
+        <div class="modal-body">
+            <div class="form-group"><label>পণ্য যোগ করুন</label>
+                <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+                    <select id="saleProduct" onchange="updateSalePrice()" style="flex:2;min-width:140px"><option value="">পণ্য সিলেক্ট</option></select>
+                    <input type="number" id="saleQty" min="1" value="1" style="width:70px" title="পরিমাণ" placeholder="পরিমাণ">
+                    <input type="number" id="salePrice" min="0" style="width:90px" title="একক মূল্য" placeholder="মূল্য">
+                    <button type="button" class="btn btn-primary" style="padding:10px 14px;white-space:nowrap" onclick="addToCart()">+ যোগ</button>
+                </div>
+            </div>
+            <div id="saleCart" style="margin:12px 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;display:none">
+                <table style="width:100%;font-size:13px">
+                    <thead><tr style="background:#f8fafc"><th style="padding:8px">পণ্য</th><th style="padding:8px">পরিমাণ</th><th style="padding:8px">মূল্য</th><th style="padding:8px">মোট</th><th style="padding:8px"></th></tr></thead>
+                    <tbody id="saleCartBody"></tbody>
+                </table>
+                <div style="padding:10px 12px;background:#f0fdf4;font-weight:700;display:flex;justify-content:space-between">
+                    <span>সর্বমোট</span><span id="saleCartTotal">৳ ০</span>
+                </div>
+            </div>
+            <div class="form-group"><label>পেমেন্ট ধরন *</label>
+                <select id="saleType" onchange="toggleSaleCustomer()">
+                    <option value="cash">ক্যাশ</option>
+                    <option value="credit">বাকি (ক্রেডিট)</option>
+                </select>
+            </div>
+            <div class="form-group" id="saleCustomerGroup"><label>গ্রাহক</label><select id="saleCustomer"><option value="">ক্যাশ / অজানা</option></select></div>
+            <div class="form-group"><label>তারিখ</label><input type="date" id="saleDate"></div>
+            <div class="form-group"><label>📝 নোট</label><input type="text" id="saleNote" placeholder="ঐচ্ছিক নোট"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('saleModal')">বাতিল</button>
+            <button class="btn btn-primary" onclick="saveSale()">বিক্রয় সংরক্ষণ</button>
+        </div>
+    </div>
+</div>
+
+<!-- PURCHASE MODAL -->
+<div class="modal" id="purchaseModal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>🛒 নতুন কেনাকাটা</h3><button class="close-btn" onclick="closeModal('purchaseModal')">×</button></div>
+        <div class="modal-body">
+            <div class="form-group"><label>পণ্য *</label><select id="purchaseProduct"><option value="">পণ্য সিলেক্ট করুন</option></select></div>
+            <div class="form-row">
+                <div class="form-group"><label>পরিমাণ *</label><input type="number" id="purchaseQty" min="1" value="1" oninput="calcPurchaseTotal()"></div>
+                <div class="form-group"><label>একক ক্রয় মূল্য (৳) *</label><input type="number" id="purchasePrice" min="0" oninput="calcPurchaseTotal()"></div>
+            </div>
+            <div class="form-group"><label>মোট (৳)</label><input type="number" id="purchaseTotal" readonly></div>
+            <div class="form-group"><label>সরবরাহকারী</label><input type="text" id="purchaseSupplier" placeholder="ঐচ্ছিক"></div>
+            <div class="form-group"><label>তারিখ</label><input type="date" id="purchaseDate"></div>
+            <div class="form-group"><label>📝 নোট</label><input type="text" id="purchaseNote" placeholder="ঐচ্ছিক"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('purchaseModal')">বাতিল</button>
+            <button class="btn btn-primary" onclick="savePurchase()">সংরক্ষণ</button>
+        </div>
+    </div>
+</div>
+
+<!-- COLLECTION MODAL -->
+<div class="modal" id="collectionModal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>💵 বাকি আদায়</h3><button class="close-btn" onclick="closeModal('collectionModal')">×</button></div>
+        <div class="modal-body">
+            <div class="form-group"><label>গ্রাহক *</label><select id="collectionCustomer" onchange="showCustomerDue()"><option value="">গ্রাহক সিলেক্ট করুন</option></select></div>
+            <div class="form-group"><label>বর্তমান বাকি</label><input type="text" id="collectionCurrentDue" readonly style="font-weight:700;color:var(--danger)"></div>
+            <div class="form-group"><label>আদায়ের পরিমাণ (৳) *</label><input type="number" id="collectionAmount" min="1"></div>
+            <div class="form-group"><label>তারিখ</label><input type="date" id="collectionDate"></div>
+            <div class="form-group"><label>📝 নোট</label><input type="text" id="collectionNote" placeholder="ঐচ্ছিক"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('collectionModal')">বাতিল</button>
+            <button class="btn btn-primary" onclick="saveCollection()">আদায় করুন</button>
+        </div>
+    </div>
+</div>
+
+<!-- EXPENSE MODAL -->
+<div class="modal" id="expenseModal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>📤 নতুন খরচ</h3><button class="close-btn" onclick="closeModal('expenseModal')">×</button></div>
+        <div class="modal-body">
+            <div class="form-group"><label>বিবরণ *</label><input type="text" id="expenseDesc" placeholder="খরচের বিবরণ"></div>
+            <div class="form-group"><label>ক্যাটাগরি</label>
+                <select id="expenseCategory">
+                    <option value="ভাড়া">ভাড়া</option>
+                    <option value="বিদ্যুৎ/গ্যাস">বিদ্যুৎ/গ্যাস</option>
+                    <option value="পরিবহন">পরিবহন</option>
+                    <option value="বেতন">বেতন</option>
+                    <option value="মজুরি">মজুরি</option>
+                    <option value="কমিশন">কমিশন</option>
+                    <option value="মার্কেটিং">মার্কেটিং</option>
+                    <option value="অন্যান্য">অন্যান্য</option>
+                </select>
+            </div>
+            <div class="form-group"><label>পরিমাণ (৳) *</label><input type="number" id="expenseAmount" min="0"></div>
+            <div class="form-group"><label>তারিখ</label><input type="date" id="expenseDate"></div>
+            <div class="form-group"><label>📝 নোট</label><input type="text" id="expenseNote" placeholder="ঐচ্ছিক"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('expenseModal')">বাতিল</button>
+            <button class="btn btn-primary" onclick="saveExpense()">সংরক্ষণ</button>
+        </div>
+    </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal" id="productModal">
+    <div class="modal-content">
+        <div class="modal-header"><h3 id="productModalTitle">📦 নতুন পণ্য</h3><button class="close-btn" onclick="closeModal('productModal')">×</button></div>
+        <div class="modal-body">
+            <input type="hidden" id="productId">
+            <div class="form-group"><label>পণ্যের নাম *</label><input type="text" id="productName" placeholder="পণ্যের নাম"></div>
+            <div class="form-group"><label>ক্যাটাগরি</label><input type="text" id="productCategory" placeholder="যেমন: সার, কীটনাশক, বীজ"></div>
+            <div class="form-row">
+                <div class="form-group"><label>ক্রয় মূল্য (৳)</label><input type="number" id="productBuyPrice" min="0" value="0"></div>
+                <div class="form-group"><label>বিক্রয় মূল্য (৳) *</label><input type="number" id="productSellPrice" min="0"></div>
+            </div>
+            <div class="form-group"><label>বর্তমান স্টক</label><input type="number" id="productStock" min="0" value="0"></div>
+            <div class="form-group"><label>কম স্টক সতর্কতা</label><input type="number" id="productLowStock" min="0" value="5"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('productModal')">বাতিল</button>
+            <button class="btn btn-primary" onclick="saveProduct()">সংরক্ষণ</button>
+        </div>
+    </div>
+</div>
+
+<!-- CUSTOMER MODAL -->
+<div class="modal" id="customerModal">
+    <div class="modal-content">
+        <div class="modal-header"><h3 id="customerModalTitle">👤 নতুন গ্রাহক</h3><button class="close-btn" onclick="closeModal('customerModal')">×</button></div>
+        <div class="modal-body">
+            <input type="hidden" id="customerId">
+            <div class="form-group"><label>নাম *</label><input type="text" id="customerName" placeholder="গ্রাহকের নাম"></div>
+            <div class="form-group"><label>মোবাইল</label><input type="text" id="customerPhone" placeholder="০১XXXXXXXXX"></div>
+            <div class="form-group"><label>ঠিকানা</label><input type="text" id="customerAddress" placeholder="ঠিকানা"></div>
+            <div class="form-group"><label>📝 নোট</label><input type="text" id="customerNote" placeholder="ঐচ্ছিক"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('customerModal')">বাতিল</button>
+            <button class="btn btn-primary" onclick="saveCustomer()">সংরক্ষণ</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
